@@ -44,6 +44,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fecha', default=datetime.date.today().isoformat())
     ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--solo-si-hoy-vacio', action='store_true',
+                    help='no publica si la cuenta ya tiene CUALQUIER post de hoy (lo usa el respaldo de la computadora)')
     a = ap.parse_args()
 
     cola = yaml.safe_load((AQUI / 'posts.yaml').read_text(encoding='utf-8')) or []
@@ -59,9 +61,24 @@ def main():
 
     try:
         # Si una corrida anterior de hoy ya publico (reintento manual, cron repetido), no se duplica.
-        for m in api('get', f'{ig}/media', fields='caption,timestamp', limit=5).get('data', []):
-            if (m.get('caption') or '').strip()[:60] == caption[:60] and m.get('timestamp', '')[:10] >= a.fecha:
+        # Se comparan solo letras y numeros: Instagram puede devolver el pie con espacios o emojis distintos.
+        def llave(t):
+            return ''.join(c for c in str(t).lower() if c.isalnum())[:70]
+
+        def dia_miami(ts):
+            d = datetime.datetime.strptime(ts[:19], '%Y-%m-%dT%H:%M:%S').replace(tzinfo=datetime.timezone.utc)
+            try:
+                from zoneinfo import ZoneInfo
+                return d.astimezone(ZoneInfo('America/New_York')).date().isoformat()
+            except Exception:
+                return (d - datetime.timedelta(hours=5)).date().isoformat()
+
+        for m in api('get', f'{ig}/media', fields='caption,timestamp', limit=10).get('data', []):
+            if llave(m.get('caption') or '') == llave(caption) and m.get('timestamp', '')[:10] >= a.fecha:
                 print('este post ya esta publicado; no se repite')
+                return
+            if a.solo_si_hoy_vacio and dia_miami(m.get('timestamp', '1970-01-01T00:00:00')) == a.fecha:
+                print('la cuenta ya tiene un post de hoy; el respaldo no publica nada')
                 return
 
         h = requests.head(url, timeout=30, allow_redirects=True)
