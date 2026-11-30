@@ -1,0 +1,40 @@
+name: Quitar un post
+
+# Saca de la cola un post programado, para que no se publique. Como nada espera aprobacion, este es el
+# freno: se corre a mano (Actions -> Quitar un post -> Run workflow), tambien desde el celular.
+# Solo quita posts futuros; lo ya publicado se borra desde Instagram.
+on:
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: "Fecha del post a quitar (AAAA-MM-DD), como sale en la vista previa"
+        required: true
+
+concurrency:
+  group: cola-instagram
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  quitar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pyyaml cryptography
+      - env:
+          FECHA: ${{ github.event.inputs.fecha }}
+        run: python ig/aprobar.py --quitar "$FECHA"
+      - env:
+          PREVIEW_CODE: ${{ secrets.PREVIEW_CODE }}
+        run: python ig/preview.py
+      - run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ig preview
+          git commit -m "Post del ${{ github.event.inputs.fecha }} quitado de la cola" || echo "sin cambios"
+          git push

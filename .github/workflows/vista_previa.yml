@@ -1,7 +1,9 @@
-name: Rehacer vista previa
+name: Recibir borradores
 
-# Cuando llega un borrador nuevo a ig/borradores/ (lo empujan las tareas semanales de la nube), dibuja los
-# de imagen y rehace la pagina con codigo, para verlos y aprobarlos sin prender ninguna computadora.
+# Cuando llega un borrador nuevo a ig/borradores/ (lo empujan las tareas de la nube): trae su video o su
+# foto, dibuja los de imagen, LOS PASA SOLOS A LA COLA en el primer dia libre y rehace la vista previa.
+# Desde el 2026-11-30 nada espera aprobacion (decision de Luis). Lo que no se pudo traer o dibujar se queda
+# como borrador y pone la corrida en rojo. Para frenar algo ya programado: workflow 'Quitar un post'.
 on:
   push:
     branches: [main]
@@ -44,14 +46,16 @@ jobs:
           else
             echo "no hay borradores de imagen"
           fi
+      - name: Pasar a la cola lo que este listo
+        run: python ig/aprobar.py --borrador todos --fecha auto --si-hay
       - env:
           PREVIEW_CODE: ${{ secrets.PREVIEW_CODE }}
         run: python ig/preview.py
       - run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add preview ig/borradores
-          git commit -m "Vista previa: borradores al dia" || echo "sin cambios"
+          git add -A ig preview
+          git commit -m "Borradores recibidos: a la cola" || echo "sin cambios"
           git push
       # Un borrador que no se pudo dibujar (texto que no cabe, foto que falta) pone la corrida en rojo:
       # GitHub manda un correo, y ese borrador no aparece en la vista previa hasta que se corrija.
