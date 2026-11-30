@@ -34,7 +34,7 @@ permissions:
 jobs:
   publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,8 +55,8 @@ jobs:
         run: |
           objetivo=$(TZ=America/New_York date -d "today 12:00" +%s)
           faltan=$(( objetivo - $(date +%s) ))
-          # El tope de 2 h evita que un arranque a deshora deje el runner colgado.
-          if [ "$faltan" -gt 0 ] && [ "$faltan" -le 7200 ]; then
+          # El tope de 3 h evita que un arranque a deshora deje el runner colgado.
+          if [ "$faltan" -gt 0 ] && [ "$faltan" -le 10800 ]; then
             echo "esperando $faltan s hasta las 12:00 de Miami"; sleep "$faltan"
           else
             echo "fuera de ventana (faltan ${faltan}s); se sigue ya"
