@@ -1,0 +1,25 @@
+# Temas de imagen ya usados (o ya en la cola). La tarea semanal de imagenes lee esto para no repetir.
+- fecha: '2026-11-30'
+  tema: La inscripción está abierta
+- fecha: '2026-12-04'
+  tema: Solo necesitas 3 datos
+- fecha: '2026-12-06'
+  tema: Quedan 9 días
+- fecha: '2026-12-10'
+  tema: Revisa tu plan antes de renovar
+- fecha: '2026-12-12'
+  tema: Tu autorización nos permite ayudarte
+- fecha: '2026-12-14'
+  tema: Mañana es la fecha límite
+- fecha: '2026-12-16'
+  tema: ¿Se te pasó la fecha?
+- fecha: '2026-12-20'
+  tema: Paga tu primera prima
+- fecha: '2026-12-24'
+  tema: ¡Feliz Navidad! 🎄
+- fecha: '2026-12-28'
+  tema: El chequeo anual está incluido
+- fecha: '2027-01-01'
+  tema: ¿Urgencias o emergencias?
+- fecha: '2027-01-03'
+  tema: ¿Cambió tu ingreso o tu familia?
