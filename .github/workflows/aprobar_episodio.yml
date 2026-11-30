@@ -1,0 +1,55 @@
+name: Aprobar episodio
+
+# Pone en la cola de Instagram un video que la tarea semanal dejo como borrador en ig/borradores/.
+# Se corre a mano (Actions -> Aprobar episodio -> Run workflow), tambien desde el celular.
+# Nada se publica solo: un borrador se queda borrador hasta que alguien corre esto.
+on:
+  workflow_dispatch:
+    inputs:
+      borrador:
+        description: "Nombre del borrador (sale en la vista previa), ej. ep03_choque_sin_seguro"
+        required: true
+      fecha:
+        description: "Fecha en que sale (AAAA-MM-DD) o auto = siguiente dia libre"
+        required: false
+        default: "auto"
+      descartar:
+        description: "Borrarlo en vez de aprobarlo"
+        type: boolean
+        default: false
+
+concurrency:
+  group: cola-instagram
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  aprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pyyaml cryptography
+      - name: Aprobar o descartar
+        env:
+          BORRADOR: ${{ github.event.inputs.borrador }}
+          FECHA: ${{ github.event.inputs.fecha }}
+        run: |
+          EXTRA=""
+          [ "${{ github.event.inputs.descartar }}" = "true" ] && EXTRA="--descartar"
+          python ig/aprobar.py --borrador "$BORRADOR" --fecha "${FECHA:-auto}" $EXTRA
+      - name: Rehacer la vista previa
+        env:
+          PREVIEW_CODE: ${{ secrets.PREVIEW_CODE }}
+        run: python ig/preview.py
+      - name: Guardar
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ig preview
+          git commit -m "Episodio ${{ github.event.inputs.borrador }}: aprobacion desde GitHub" || echo "sin cambios"
+          git push

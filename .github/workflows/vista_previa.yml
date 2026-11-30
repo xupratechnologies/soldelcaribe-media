@@ -1,0 +1,36 @@
+name: Rehacer vista previa
+
+# Cuando llega un borrador nuevo a ig/borradores/ (lo empuja la tarea semanal de la nube), rehace la
+# pagina con codigo para que el borrador se pueda ver y aprobar sin prender ninguna computadora.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ig/borradores/**"
+  workflow_dispatch:
+
+concurrency:
+  group: cola-instagram
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet pyyaml cryptography
+      - env:
+          PREVIEW_CODE: ${{ secrets.PREVIEW_CODE }}
+        run: python ig/preview.py
+      - run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add preview
+          git commit -m "Vista previa: borradores al dia" || echo "sin cambios"
+          git push
