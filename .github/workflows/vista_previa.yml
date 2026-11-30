@@ -25,6 +25,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet pyyaml cryptography pillow playwright
+      # La nube corre con la red restringida y no puede bajar de Higgsfield: anota la direccion del video
+      # o de la foto en el .yaml y aqui se trae el archivo.
+      - name: Traer videos y fotos de los borradores
+        id: traer
+        continue-on-error: true
+        run: python ig/traer.py
       # Los borradores de imagen llegan como texto (un .yaml con tipo: foto): aqui se dibujan.
       # Hace falta Chromium y una fuente de emojis a color, que el runner no trae.
       - name: Dibujar los borradores de imagen
@@ -49,7 +55,7 @@ jobs:
           git push
       # Un borrador que no se pudo dibujar (texto que no cabe, foto que falta) pone la corrida en rojo:
       # GitHub manda un correo, y ese borrador no aparece en la vista previa hasta que se corrija.
-      - if: steps.dibujo.outcome == 'failure'
+      - if: steps.dibujo.outcome == 'failure' || steps.traer.outcome == 'failure'
         run: |
-          echo "::error::Hay borradores de imagen que no se pudieron dibujar; ver el paso 'Dibujar los borradores de imagen'"
+          echo "::error::Hay borradores que no se pudieron traer o dibujar; ver los pasos 'Traer...' y 'Dibujar...'"
           exit 1
