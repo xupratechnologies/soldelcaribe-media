@@ -65,8 +65,8 @@ async function abrir(cod){
 function pintar(x){
   const m=document.getElementById("main"),e=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
   const bor=(x.borradores||[]).length?'<h2 class="h">Borradores por aprobar</h2><div class="g">'+x.borradores.map(p=>
-    '<div class="c b"><div class="f"><span>'+e(p.titulo)+'</span><span class="t r">Borrador</span></div>'+
-    '<video src="'+p.media+'" controls preload="metadata" playsinline></video><pre>'+e(p.texto)+'</pre>'+
+    '<div class="c b"><div class="f"><span>'+e(p.titulo)+'</span><span class="t r">'+(p.tipo=="reel"?'Borrador · video':'Borrador · imagen')+'</span></div>'+
+    (p.tipo=="reel"?'<video src="'+p.media+'" controls preload="metadata" playsinline></video>':'<img loading="lazy" src="'+p.media+'" alt="">')+'<pre>'+e(p.texto)+'</pre>'+
     (p.fuentes?'<pre class="fu">'+e(p.fuentes)+'</pre>':'')+'</div>').join("")+'</div><h2 class="h">Programadas</h2>':'';
   m.innerHTML='<div class="aviso">'+e(x.nota)+'</div>'+bor+'<div class="g">'+x.posts.map(p=>
     '<div class="c"><div class="f"><span>'+e(p.dia)+'</span><span class="t '+(p.hoy?'h':p.tipo=="reel"?'r':'')+'">'+(p.hoy?'Hoy':p.tipo=="reel"?'Reel (video)':'Imagen')+'</span></div>'+
@@ -96,12 +96,15 @@ def hoy_miami():
 
 
 def borradores():
-    """Cada borrador es un par ig/borradores/<nombre>.mp4 + <nombre>.yaml (titulo, caption, fuentes)."""
+    """Cada borrador es ig/borradores/<nombre>.yaml (titulo, caption, fuentes) mas su archivo: <nombre>.mp4 (video)
+    o <nombre>.jpg (imagen ya dibujada por disenar.py). Sin archivo todavia no se muestra."""
     res = []
     for y in sorted((IG / 'borradores').glob('*.yaml')):
         d = yaml.safe_load(y.read_text(encoding='utf-8')) or {}
-        if (y.with_suffix('.mp4')).exists():
-            res.append((y.stem, d))
+        for ext in ('.mp4', '.jpg'):
+            if y.with_suffix(ext).exists():
+                res.append((y.stem, ext, d))
+                break
     return res
 
 
@@ -118,9 +121,10 @@ def main():
         reel = p.get('tipo') == 'reel'
         posts.append({'dia': f'{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]}', 'tipo': 'reel' if reel else 'foto', 'hoy': d == hoy,
                       'media': f"../ig/{'reels' if reel else 'img'}/{p['fecha']}.{'mp4' if reel else 'jpg'}", 'texto': p['caption']})
-    bor = [{'titulo': d.get('titulo', n), 'media': f'../ig/borradores/{n}.mp4', 'texto': str(d.get('caption', '')).strip(),
+    bor = [{'titulo': str(d.get('nombre_visible') or d.get('titulo', n)).replace('*', '').replace(chr(10), ' ').strip(),
+            'tipo': 'reel' if ext == '.mp4' else 'foto', 'media': f'../ig/borradores/{n}{ext}', 'texto': str(d.get('caption', '')).strip(),
             'fuentes': 'Nombre para aprobarlo: ' + n + (chr(10) + 'Fuentes: ' + '; '.join(d['fuentes']) if d.get('fuentes') else '')}
-           for n, d in borradores()]
+           for n, ext, d in borradores()]
     nota = (f'{len(posts)} publicaciones programadas. Salen solas a las 12:00 pm (hora de Miami), un día sí y un día no. '
             'Si quieres cambiar un texto o una imagen, avísanos antes de su fecha.')
     if bor:

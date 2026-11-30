@@ -1,13 +1,13 @@
 name: Aprobar episodio
 
-# Pone en la cola de Instagram un video que la tarea semanal dejo como borrador en ig/borradores/.
+# Pone en la cola de Instagram los borradores (videos o imagenes) que las tareas de la nube dejan en ig/borradores/.
 # Se corre a mano (Actions -> Aprobar episodio -> Run workflow), tambien desde el celular.
 # Nada se publica solo: un borrador se queda borrador hasta que alguien corre esto.
 on:
   workflow_dispatch:
     inputs:
       borrador:
-        description: "Nombre del borrador (sale en la vista previa), ej. ep03_choque_sin_seguro"
+        description: "Nombre del borrador (sale en la vista previa). Varios separados por coma, o: todos"
         required: true
       fecha:
         description: "Fecha en que sale (AAAA-MM-DD) o auto = siguiente dia libre"
