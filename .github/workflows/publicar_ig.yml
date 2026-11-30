@@ -1,0 +1,88 @@
+name: Publicar en Instagram
+
+# Corre TODOS los dias, pero solo publica si la fecha de hoy esta en ig/posts.yaml.
+# La cadencia (un dia si, un dia no) vive en la cola, no aqui.
+#
+# Hora de referencia: 12:00 pm de Miami. El cron de GitHub solo entiende UTC y no garantiza
+# la hora, asi que ARRANCA temprano (15:23 UTC = 10:23 EST / 11:23 EDT) y espera dentro del
+# job hasta las 12:00 de America/New_York, que si sigue el cambio de horario.
+on:
+  schedule:
+    - cron: "23 15 * * *"
+  workflow_dispatch:
+    inputs:
+      fecha:
+        description: "Fecha a publicar (AAAA-MM-DD). Vacio = hoy."
+        required: false
+      dry_run:
+        description: "Crear el contenedor pero NO publicar"
+        type: boolean
+        default: false
+      esperar:
+        description: "Esperar a las 12:00 pm de Miami antes de publicar"
+        type: boolean
+        default: false
+
+concurrency:
+  # Dos corridas a la vez podrian publicar el mismo post dos veces.
+  group: publicar-instagram
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet requests pyyaml
+
+      - name: Decidir la fecha
+        id: dia
+        run: |
+          F="${{ github.event.inputs.fecha }}"
+          [ -z "$F" ] && F=$(TZ=America/New_York date +%F)
+          echo "fecha=$F" >> "$GITHUB_OUTPUT"
+          echo "fecha: $F | Miami ahora: $(TZ=America/New_York date '+%F %H:%M %Z')"
+
+      - name: Esperar a las 12:00 de Miami
+        if: github.event_name == 'schedule' || github.event.inputs.esperar == 'true'
+        run: |
+          objetivo=$(TZ=America/New_York date -d "today 12:00" +%s)
+          faltan=$(( objetivo - $(date +%s) ))
+          # El tope de 2 h evita que un arranque a deshora deje el runner colgado.
+          if [ "$faltan" -gt 0 ] && [ "$faltan" -le 7200 ]; then
+            echo "esperando $faltan s hasta las 12:00 de Miami"; sleep "$faltan"
+          else
+            echo "fuera de ventana (faltan ${faltan}s); se sigue ya"
+          fi
+
+      - name: Publicar en Instagram
+        env:
+          IG_TOKEN:    ${{ secrets.IG_TOKEN }}
+          IG_USER_ID:  ${{ secrets.IG_USER_ID }}
+          IG_BASE_URL: ${{ vars.IG_BASE_URL }}
+        run: |
+          EXTRA=""
+          [ "${{ github.event.inputs.dry_run }}" = "true" ] && EXTRA="--dry-run"
+          python ig/publicar.py --fecha "${{ steps.dia.outputs.fecha }}" $EXTRA
+
+      # "Hoy no toca" y "ya no queda nada" se ven igual en verde. Este paso pone el job en
+      # ROJO cuando quedan pocas fechas, y GitHub manda un correo por cada corrida fallida.
+      - name: Vigilar que la cola no se agote
+        if: always()
+        run: |
+          python - "${{ steps.dia.outputs.fecha }}" <<'PY'
+          import sys, yaml
+          hoy = sys.argv[1]
+          futuras = sorted(str(f["fecha"]) for f in yaml.safe_load(open("ig/posts.yaml", encoding="utf-8")) if str(f["fecha"]) > hoy)
+          if len(futuras) < 3:
+              print(f"::error::Quedan {len(futuras)} posts en la cola. Hay que cargar la siguiente tanda.")
+              sys.exit(1)
+          print(f"cola ok: {len(futuras)} posts pendientes, hasta {futuras[-1]}")
+          PY
