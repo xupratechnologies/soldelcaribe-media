@@ -1,0 +1,40 @@
+name: Responder comentarios SEGURO
+
+# Cada 15 minutos busca comentarios con la palabra SEGURO en los posts de @insurancesoldc y les responde:
+# un mensaje privado y una respuesta publica (ver ig/responder.py). No guarda nada en el repositorio.
+# GitHub no garantiza la hora del cron: en la practica corre cada 15-30 minutos.
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Solo contar, sin responder"
+        type: boolean
+        default: false
+
+concurrency:
+  # Dos corridas a la vez responderian dos veces al mismo comentario.
+  group: responder-comentarios
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  responder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet requests
+      - env:
+          IG_TOKEN:   ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: |
+          EXTRA=""
+          [ "${{ github.event.inputs.dry_run }}" = "true" ] && EXTRA="--dry-run"
+          python ig/responder.py $EXTRA
