@@ -39,6 +39,16 @@ def hoy_miami():
         return (datetime.datetime.utcnow() - datetime.timedelta(hours=5)).date()
 
 
+def es_serie(fila):
+    """Fila de la cola que es un episodio de 'Que pasaria si'."""
+    return fila.get('serie') == 'que_pasaria_si' or 'pasaría si' in str(fila.get('caption', '')).lower()
+
+
+def pegado_a_serie(fecha, dias_serie):
+    """Regla de Luis (2026-11-30): dos episodios de la serie nunca en dias consecutivos."""
+    return any((fecha + datetime.timedelta(days=d)).isoformat() in dias_serie for d in (-1, 1))
+
+
 def archivo_de(nombre):
     """El video o la imagen del borrador, o None si todavia no existe."""
     for ext in ('.mp4', '.jpg'):
@@ -123,6 +133,7 @@ def main():
     cola_path = IG / 'posts.yaml'
     cola = yaml.safe_load(cola_path.read_text(encoding='utf-8')) or []
     usadas = {str(f['fecha']) for f in cola}
+    dias_serie = {str(f['fecha']) for f in cola if es_serie(f)}
     hoy = hoy_miami()
     auto = a.fecha.strip().lower() in ('', 'auto')
     if not auto:
@@ -136,19 +147,27 @@ def main():
             sys.exit(f'la fecha {fecha} ya paso o es hoy; elegir una futura')
         if fecha.isoformat() in usadas:
             sys.exit(f'el {fecha} ya tiene un post en la cola; elegir otra fecha o usar auto')
+        n0 = nombres[0]
+        if (n0.startswith('ep') or 'pasaría si' in str(fichas[n0].get('caption', '')).lower()) and pegado_a_serie(fecha, dias_serie):
+            sys.exit(f'el {fecha} queda pegado a otro episodio de Que pasaria si; elegir otra fecha o usar auto')
 
     (IG / 'reels').mkdir(exist_ok=True)
     (IG / 'img').mkdir(exist_ok=True)
     for n in nombres:
+        serie = n.startswith('ep') or 'pasaría si' in str(fichas[n].get('caption', '')).lower()
         if auto:
             fecha = hoy + datetime.timedelta(days=1)
-            while fecha.isoformat() in usadas:
+            while fecha.isoformat() in usadas or (serie and pegado_a_serie(fecha, dias_serie)):
                 fecha += datetime.timedelta(days=1)
         origen = archivo_de(n)
         reel = origen.suffix == '.mp4'
         origen.rename(IG / ('reels' if reel else 'img') / f"{fecha}.{'mp4' if reel else 'jpg'}")
-        cola.append({'fecha': fecha.isoformat(), 'tipo': 'reel' if reel else 'foto',
-                     'caption': str(fichas[n]['caption']).strip(), 'origen': 'github'})
+        fila = {'fecha': fecha.isoformat(), 'tipo': 'reel' if reel else 'foto',
+                'caption': str(fichas[n]['caption']).strip(), 'origen': 'github'}
+        if serie:
+            fila['serie'] = 'que_pasaria_si'
+            dias_serie.add(fecha.isoformat())
+        cola.append(fila)
         usadas.add(fecha.isoformat())
         borrar(n, fichas[n])
         print(f'{n} aprobado: sale el {fecha} a las 12:00 pm de Miami')
