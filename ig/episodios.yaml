@@ -1,11 +1,16 @@
 # Episodios ya hechos de la serie "Que pasaria si...?". La tarea semanal de la nube lee esto para no repetir tema.
 - n: 1
   tema: "¿Qué pasaría si mañana te enfermas y no tienes seguro de salud?"
+  gancho: que_pasaria_si
 - n: 2
   tema: "¿Qué pasaría si un huracán inunda tu casa y no tienes seguro de inundación?"
+  gancho: que_pasaria_si
 - n: 3
   tema: "¿Qué pasaría si chocas y no tienes seguro de auto?"
+  gancho: que_pasaria_si
 - n: 4
   tema: "¿Qué pasaría si no pudieras trabajar por tres meses?"
+  gancho: que_pasaria_si
 - n: 5
   tema: "¿Qué pasaría si un árbol cae sobre tu casa en una tormenta?"
+  gancho: que_pasaria_si
