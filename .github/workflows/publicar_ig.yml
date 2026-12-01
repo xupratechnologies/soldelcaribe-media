@@ -51,18 +51,26 @@ jobs:
           echo "fecha: $F | Miami ahora: $(TZ=America/New_York date '+%F %H:%M %Z')"
 
       - name: Esperar a las 12:00 de Miami
+        id: espera
         if: github.event_name == 'schedule' || github.event.inputs.esperar == 'true'
         run: |
           objetivo=$(TZ=America/New_York date -d "today 12:00" +%s)
           faltan=$(( objetivo - $(date +%s) ))
           # El tope de 3 h evita que un arranque a deshora deje el runner colgado.
-          if [ "$faltan" -gt 0 ] && [ "$faltan" -le 10800 ]; then
+          if [ "$faltan" -gt 10800 ]; then
+            # GitHub a veces lanza el cron con muchas horas de atraso o adelanto (el 2026-12-01 corrio a la
+            # 1:00 am y publico de madrugada). Si faltan mas de 3 h para las 12:00, NO se publica: la corrida
+            # normal de las 15:23 UTC lo hara a su hora.
+            echo "::warning::faltan ${faltan}s para las 12:00 de Miami: corrida a deshora, no se publica"
+            echo "saltar=si" >> "$GITHUB_OUTPUT"
+          elif [ "$faltan" -gt 0 ]; then
             echo "esperando $faltan s hasta las 12:00 de Miami"; sleep "$faltan"
           else
-            echo "fuera de ventana (faltan ${faltan}s); se sigue ya"
+            echo "ya pasaron las 12:00 (${faltan}s); se publica ya"
           fi
 
       - name: Publicar en Instagram
+        if: steps.espera.outputs.saltar != 'si'
         env:
           IG_TOKEN:    ${{ secrets.IG_TOKEN }}
           IG_USER_ID:  ${{ secrets.IG_USER_ID }}
