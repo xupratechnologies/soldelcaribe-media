@@ -9,6 +9,10 @@ on:
       fecha:
         description: "Fecha del post a quitar (AAAA-MM-DD), como sale en la vista previa"
         required: true
+      tipo:
+        description: "Si ese dia hay imagen y video, cual quitar: foto o reel"
+        required: false
+        default: ""
 
 concurrency:
   group: cola-instagram
@@ -28,7 +32,8 @@ jobs:
       - run: pip install --quiet pyyaml cryptography
       - env:
           FECHA: ${{ github.event.inputs.fecha }}
-        run: python ig/aprobar.py --quitar "$FECHA"
+          TIPO: ${{ github.event.inputs.tipo }}
+        run: python ig/aprobar.py --quitar "$FECHA" --tipo "$TIPO"
       - env:
           PREVIEW_CODE: ${{ secrets.PREVIEW_CODE }}
         run: python ig/preview.py

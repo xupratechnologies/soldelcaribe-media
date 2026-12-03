@@ -2,10 +2,15 @@
 """Publica en @insurancesoldc el post de la fecha, si hay uno en posts.yaml.
 
     python ig/publicar.py                      # hoy (hora de Miami la decide el workflow)
-    python ig/publicar.py --fecha 2026-12-04
+    python ig/publicar.py --fecha 2026-12-04 --tipo foto   # la imagen de ese dia (12:00 pm)
+    python ig/publicar.py --fecha 2026-12-04 --tipo reel   # el video de ese dia (7:00 pm)
     python ig/publicar.py --fecha 2026-12-04 --dry-run   # crea el contenedor y NO publica
 
-Salida: 0 = publicado, o no tocaba (lo normal un dia si y otro no) | 1 = error.
+Desde el 2026-12-04 salen DOS posts al dia (decision de Luis el 3-dic-2026): una imagen a las 12:00 pm y
+un video a las 7:00 pm. Por eso un post se identifica por fecha Y tipo, no solo por fecha. Sin --tipo se
+publica el primero que haya ese dia (como antes), para que el respaldo de la computadora siga sirviendo.
+
+Salida: 0 = publicado, o no tocaba | 1 = error.
 
 Variables: IG_TOKEN, IG_USER_ID, IG_BASE_URL (donde GitHub Pages sirve esta carpeta).
 Mismo metodo que Finca El Guamito: contenedor -> esperar FINISHED -> publicar. Publicar justo
@@ -43,15 +48,17 @@ def api(metodo, ruta, **params):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--fecha', default=datetime.date.today().isoformat())
+    ap.add_argument('--tipo', choices=['foto', 'reel'], default=None, help='imagen (12:00 pm) o video (7:00 pm)')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--solo-si-hoy-vacio', action='store_true',
                     help='no publica si la cuenta ya tiene CUALQUIER post de hoy (lo usa el respaldo de la computadora)')
     a = ap.parse_args()
 
     cola = yaml.safe_load((AQUI / 'posts.yaml').read_text(encoding='utf-8')) or []
-    fila = next((f for f in cola if str(f.get('fecha')) == a.fecha), None)
+    es = lambda f: 'reel' if f.get('tipo') == 'reel' else 'foto'
+    fila = next((f for f in cola if str(f.get('fecha')) == a.fecha and a.tipo in (None, es(f))), None)
     if fila is None:
-        print(f'no hay post para {a.fecha}; hoy no toca')
+        print(f"no hay {a.tipo or 'post'} para {a.fecha}; no toca")
         return
     ig, base = os.environ['IG_USER_ID'].strip(), os.environ['IG_BASE_URL'].strip().rstrip('/')
     reel = fila.get('tipo') == 'reel'

@@ -1,31 +1,40 @@
 name: Publicar en Instagram
 
-# Corre TODOS los dias, pero solo publica si la fecha de hoy esta en ig/posts.yaml.
-# La cadencia (un dia si, un dia no) vive en la cola, no aqui.
+# DOS POSTS AL DIA desde el 2026-12-04 (decision de Luis el 3-dic-2026):
+#   - 12:00 pm de Miami: la IMAGEN del dia  (tipo foto)
+#   -  7:00 pm de Miami: el VIDEO del dia   (tipo reel)
+# Corre todos los dias; solo publica si la cola (ig/posts.yaml) tiene ese tipo para la fecha de hoy.
 #
-# Hora de referencia: 12:00 pm de Miami. El cron de GitHub solo entiende UTC y no garantiza
-# la hora, asi que ARRANCA temprano (15:23 UTC = 10:23 EST / 11:23 EDT) y espera dentro del
-# job hasta las 12:00 de America/New_York, que si sigue el cambio de horario.
+# El cron de GitHub solo entiende UTC y no garantiza la hora, asi que cada turno ARRANCA temprano y espera
+# dentro del job hasta su hora de America/New_York, que si sigue el cambio de horario. El turno se decide
+# por la hora de Miami al arrancar: antes de las 3 pm es el de la imagen; despues, el del video.
 on:
   schedule:
+    # Turno del mediodia (imagen). Tres horarios: el 2026-12-02 GitHub lanzo el unico cron a las 8:09 am,
+    # el candado de "corrida a deshora" lo salto y no hubo otro intento: ese dia no se publico nada.
+    # No se duplica: publicar.py no repite un post ya publicado y la concurrencia impide dos a la vez.
     - cron: "23 15 * * *"
-    # Respaldos. El 2026-12-02 GitHub lanzo el unico cron a las 8:09 am de Miami, el candado de
-    # "corrida a deshora" lo salto y no hubo otro intento: ese dia no se publico nada. Con tres
-    # horarios, si uno corre a deshora queda otro. No se duplica: publicar.py no repite un post ya
-    # publicado y el grupo de concurrencia impide que dos corridas publiquen a la vez.
     - cron: "41 16 * * *"
     - cron: "12 18 * * *"
+    # Turno de la noche (video): 22:23 UTC = 5:23 pm EST / 6:23 pm EDT, y dos respaldos.
+    - cron: "23 22 * * *"
+    - cron: "41 23 * * *"
+    - cron: "12 1 * * *"
   workflow_dispatch:
     inputs:
       fecha:
         description: "Fecha a publicar (AAAA-MM-DD). Vacio = hoy."
         required: false
+      tipo:
+        description: "foto (12:00 pm) o reel (7:00 pm). Vacio = segun la hora de Miami."
+        required: false
+        default: ""
       dry_run:
         description: "Crear el contenedor pero NO publicar"
         type: boolean
         default: false
       esperar:
-        description: "Esperar a las 12:00 pm de Miami antes de publicar"
+        description: "Esperar a la hora del turno (12:00 pm o 7:00 pm de Miami) antes de publicar"
         type: boolean
         default: false
 
@@ -48,31 +57,39 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet requests pyyaml
 
-      - name: Decidir la fecha
+      - name: Decidir la fecha y el turno
         id: dia
         run: |
           F="${{ github.event.inputs.fecha }}"
           [ -z "$F" ] && F=$(TZ=America/New_York date +%F)
+          T="${{ github.event.inputs.tipo }}"
+          if [ "$T" != "foto" ] && [ "$T" != "reel" ]; then
+            H=$(TZ=America/New_York date +%-H)
+            if [ "$H" -lt 15 ]; then T=foto; else T=reel; fi
+          fi
+          if [ "$T" = "foto" ]; then HORA="12:00"; else HORA="19:00"; fi
           echo "fecha=$F" >> "$GITHUB_OUTPUT"
-          echo "fecha: $F | Miami ahora: $(TZ=America/New_York date '+%F %H:%M %Z')"
+          echo "tipo=$T"  >> "$GITHUB_OUTPUT"
+          echo "hora=$HORA" >> "$GITHUB_OUTPUT"
+          echo "fecha: $F | turno: $T a las $HORA | Miami ahora: $(TZ=America/New_York date '+%F %H:%M %Z')"
 
-      - name: Esperar a las 12:00 de Miami
+      - name: Esperar a la hora del turno (Miami)
         id: espera
         if: github.event_name == 'schedule' || github.event.inputs.esperar == 'true'
         run: |
-          objetivo=$(TZ=America/New_York date -d "today 12:00" +%s)
+          objetivo=$(TZ=America/New_York date -d "today ${{ steps.dia.outputs.hora }}" +%s)
           faltan=$(( objetivo - $(date +%s) ))
           # El tope de 3 h evita que un arranque a deshora deje el runner colgado.
           if [ "$faltan" -gt 10800 ]; then
             # GitHub a veces lanza el cron con muchas horas de atraso o adelanto (el 2026-12-01 corrio a la
-            # 1:00 am y publico de madrugada). Si faltan mas de 3 h para las 12:00, NO se publica: la corrida
-            # normal de las 15:23 UTC lo hara a su hora.
-            echo "::warning::faltan ${faltan}s para las 12:00 de Miami: corrida a deshora, no se publica"
+            # 1:00 am y publico de madrugada). Si faltan mas de 3 h para la hora del turno, NO se publica:
+            # otra de las corridas programadas lo hara a su hora.
+            echo "::warning::faltan ${faltan}s para las ${{ steps.dia.outputs.hora }} de Miami: corrida a deshora, no se publica"
             echo "saltar=si" >> "$GITHUB_OUTPUT"
           elif [ "$faltan" -gt 0 ]; then
-            echo "esperando $faltan s hasta las 12:00 de Miami"; sleep "$faltan"
+            echo "esperando $faltan s hasta las ${{ steps.dia.outputs.hora }} de Miami"; sleep "$faltan"
           else
-            echo "ya pasaron las 12:00 (${faltan}s); se publica ya"
+            echo "ya pasaron las ${{ steps.dia.outputs.hora }} (${faltan}s); se publica ya"
           fi
 
       - name: Publicar en Instagram
@@ -84,19 +101,27 @@ jobs:
         run: |
           EXTRA=""
           [ "${{ github.event.inputs.dry_run }}" = "true" ] && EXTRA="--dry-run"
-          python ig/publicar.py --fecha "${{ steps.dia.outputs.fecha }}" $EXTRA
+          python ig/publicar.py --fecha "${{ steps.dia.outputs.fecha }}" --tipo "${{ steps.dia.outputs.tipo }}" $EXTRA
 
       # "Hoy no toca" y "ya no queda nada" se ven igual en verde. Este paso pone el job en
       # ROJO cuando quedan pocas fechas, y GitHub manda un correo por cada corrida fallida.
       - name: Vigilar que la cola no se agote
         if: always()
         run: |
-          python - "${{ steps.dia.outputs.fecha }}" <<'PY'
-          import sys, yaml
-          hoy = sys.argv[1]
-          futuras = sorted(str(f["fecha"]) for f in yaml.safe_load(open("ig/posts.yaml", encoding="utf-8")) if str(f["fecha"]) > hoy)
-          if len(futuras) < 3:
-              print(f"::error::Quedan {len(futuras)} posts en la cola. Hay que cargar la siguiente tanda.")
+          python - "${{ steps.dia.outputs.fecha }}" "${{ steps.dia.outputs.tipo }}" <<'PY'
+          import datetime, sys, yaml
+          hoy, tipo = sys.argv[1], sys.argv[2]
+          es = lambda f: "reel" if f.get("tipo") == "reel" else "foto"
+          cola = yaml.safe_load(open("ig/posts.yaml", encoding="utf-8")) or []
+          # Con dos posts diarios lo que importa es cuantos dias SEGUIDOS quedan cubiertos de este tipo:
+          # un video suelto en enero no evita que manana no salga nada.
+          dias = {str(f["fecha"]) for f in cola if es(f) == tipo}
+          d, seguidos = datetime.date.fromisoformat(hoy), 0
+          while (d + datetime.timedelta(days=seguidos + 1)).isoformat() in dias:
+              seguidos += 1
+          nombre = "imagenes" if tipo == "foto" else "videos"
+          if seguidos < 2:
+              print(f"::error::Solo quedan {seguidos} dias seguidos de {nombre} en la cola. Revisar la tarea de la nube que los produce.")
               sys.exit(1)
-          print(f"cola ok: {len(futuras)} posts pendientes, hasta {futuras[-1]}")
+          print(f"cola ok: {seguidos} dias seguidos de {nombre} despues de hoy")
           PY

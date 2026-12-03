@@ -119,13 +119,16 @@ def main():
         if d < hoy:
             continue
         reel = p.get('tipo') == 'reel'
-        posts.append({'dia': f'{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]}', 'tipo': 'reel' if reel else 'foto', 'hoy': d == hoy,
+        posts.append({'dia': f"{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]} · {'7:00 pm' if reel else '12:00 pm'}",
+                      '_o': (str(p['fecha']), 1 if reel else 0), 'tipo': 'reel' if reel else 'foto', 'hoy': d == hoy,
                       'media': f"../ig/{'reels' if reel else 'img'}/{p['fecha']}.{'mp4' if reel else 'jpg'}", 'texto': p['caption']})
     bor = [{'titulo': str(d.get('nombre_visible') or d.get('titulo', n)).replace('*', '').replace(chr(10), ' ').strip(),
             'tipo': 'reel' if ext == '.mp4' else 'foto', 'media': f'../ig/borradores/{n}{ext}', 'texto': str(d.get('caption', '')).strip(),
             'fuentes': 'Nombre para aprobarlo: ' + n + (chr(10) + 'Fuentes: ' + '; '.join(d['fuentes']) if d.get('fuentes') else '')}
            for n, ext, d in borradores()]
-    nota = (f'{len(posts)} publicaciones programadas. Salen solas a las 12:00 pm (hora de Miami), un día sí y un día no. '
+    posts.sort(key=lambda x: x.pop('_o'))        # por dia, y dentro del dia primero la imagen del mediodia
+    nota = (f'{len(posts)} publicaciones programadas. Salen solas dos al día (hora de Miami): una imagen a las 12:00 pm '
+            'y un video a las 7:00 pm. '
             'Si quieres cambiar un texto o una imagen, avísanos antes de su fecha.')
     if bor:
         nota = f'{len(bor)} borrador(es) esperando aprobación. ' + nota
