@@ -9,6 +9,12 @@ name: Publicar en Instagram
 on:
   schedule:
     - cron: "23 15 * * *"
+    # Respaldos. El 2026-12-02 GitHub lanzo el unico cron a las 8:09 am de Miami, el candado de
+    # "corrida a deshora" lo salto y no hubo otro intento: ese dia no se publico nada. Con tres
+    # horarios, si uno corre a deshora queda otro. No se duplica: publicar.py no repite un post ya
+    # publicado y el grupo de concurrencia impide que dos corridas publiquen a la vez.
+    - cron: "41 16 * * *"
+    - cron: "12 18 * * *"
   workflow_dispatch:
     inputs:
       fecha:
