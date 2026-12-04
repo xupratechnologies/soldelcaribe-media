@@ -9,6 +9,16 @@ name: Publicar en Instagram
 # dentro del job hasta su hora de America/New_York, que si sigue el cambio de horario. El turno se decide
 # por la hora de Miami al arrancar: antes de las 3 pm es el de la imagen; despues, el del video.
 on:
+  # DISPARADOR PRINCIPAL desde el 2026-12-04: una tarea programada de la nube de Claude (cron puntual)
+  # empuja ig/turno/ultimo.txt a las 11:40 am y 6:40 pm de Miami, y este workflow arranca al instante
+  # (los "push" no se atrasan como los "schedule"). Despues espera aqui hasta las 12:00 o las 7:00 pm.
+  # Por que: el 2 y el 4 de dic GitHub corrio los cron de madrugada y ese dia no salio nada.
+  push:
+    branches: [main]
+    paths:
+      - "ig/turno/**"
+  # Respaldo: los cron de GitHub. Llegan a deshora, pero si alguno cae dentro de las 3 h previas
+  # al turno, espera y publica; si el post ya salio, publicar.py no lo repite.
   schedule:
     # Turno del mediodia (imagen). Tres horarios: el 2026-12-02 GitHub lanzo el unico cron a las 8:09 am,
     # el candado de "corrida a deshora" lo salto y no hubo otro intento: ese dia no se publico nada.
@@ -75,7 +85,7 @@ jobs:
 
       - name: Esperar a la hora del turno (Miami)
         id: espera
-        if: github.event_name == 'schedule' || github.event.inputs.esperar == 'true'
+        if: github.event_name == 'schedule' || github.event_name == 'push' || github.event.inputs.esperar == 'true'
         run: |
           objetivo=$(TZ=America/New_York date -d "today ${{ steps.dia.outputs.hora }}" +%s)
           faltan=$(( objetivo - $(date +%s) ))
