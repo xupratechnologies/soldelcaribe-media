@@ -1,0 +1,79 @@
+name: Publicar blog y sitio
+
+# Publica insurancesoldelcaribe.com en Netlify: trae el sitio (repo privado soldc-website), le suma los
+# articulos de blog/articulos/ de este repo, arma el blog y despliega SOLO archivos publicos + funciones.
+# Corre cuando llega un articulo, en los empujes de turno de Instagram (11:40 am y 6:40 pm Miami, que son
+# puntuales) y por cron de respaldo. El articulo 'hora: tarde' aparece desde las 3 pm de Miami.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "blog/articulos/**"
+      - "ig/turno/**"
+  schedule:
+    - cron: "10 13 * * *"   # 8:10 am Miami (EST)
+    - cron: "10 20 * * *"   # 3:10 pm Miami: sale el articulo de la tarde
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-sitio
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: media
+      - uses: actions/checkout@v4
+        with:
+          repository: xupratechnologies/soldc-website
+          ssh-key: ${{ secrets.SITIO_DEPLOY_KEY }}
+          path: sitio
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Armar el blog
+        run: |
+          mkdir -p sitio/blog/articulos
+          cp media/blog/articulos/*.md sitio/blog/articulos/
+          python sitio/blog/generar_blog.py
+      - name: Juntar solo lo publico
+        run: |
+          cd sitio
+          mkdir -p _site/blog
+          cp index.html privacy-policy.html robots.txt sitemap.xml _site/
+          cp -r css js assets _site/
+          cp blog/index.html blog/feed.xml _site/blog/
+          for d in blog/*/; do
+            n=$(basename "$d")
+            [ "$n" = "articulos" ] && continue
+            cp -r "$d" "_site/blog/$n"
+          done
+          test -s _site/index.html && test -s _site/blog/index.html
+          grep -q 'name="cotizacion"' _site/index.html     # el formulario tiene que seguir ahi
+          find _site -type f | wc -l
+      - name: Desplegar en Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+        run: |
+          cd sitio
+          npm ci --silent
+          npx --yes netlify-cli@27.23.1 deploy --prod --dir=_site --functions=netlify/functions \
+            --message "Blog automatico (${{ github.event_name }})"
+      - name: Comprobar que quedo arriba
+        run: |
+          sleep 10
+          for u in / /blog/ /sitemap.xml /assets/hero.mp4; do
+            c=$(curl -s -o /dev/null -w "%{http_code}" -L "https://insurancesoldelcaribe.com$u")
+            echo "$c $u"; [ "$c" = "200" ]
+          done

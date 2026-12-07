@@ -1,0 +1,97 @@
+# Banco de temas del blog de insurancesoldelcaribe.com.
+# Cada linea: categoria | palabra clave (lo que la gente busca en Google) | pregunta que responde el articulo.
+# La tarea diaria toma 2 por dia (por ahora casi siempre salud; 1 de cada 4 de otra categoria), y anota lo
+# hecho en blog/hechos.yaml. Puede cambiar un tema por uno de actualidad si lo encuentra buscando.
+# Los temas con fecha (inscripcion abierta, huracanes) se adelantan cuando toca.
+temas:
+  # ── SALUD (Obamacare / Mercado) ──
+  - salud | cuánto cuesta obamacare en florida | ¿Cuánto cuesta Obamacare en Florida y de qué depende el precio?
+  - salud | requisitos para obamacare | ¿Qué requisitos necesito para aplicar a Obamacare?
+  - salud | obamacare ingresos mínimos 2027 | ¿Cuánto debo ganar para calificar a Obamacare en 2027?
+  - salud | qué pasa si no tengo seguro médico en florida | ¿Qué pasa si no tengo seguro médico en Florida? ¿Hay multa?
+  - salud | período especial de inscripción | ¿Qué es un Período Especial de Inscripción y quién califica?
+  - salud | diferencia bronce plata oro | ¿Qué diferencia hay entre los planes Bronce, Plata y Oro?
+  - salud | qué es un deducible | ¿Qué es el deducible de un seguro de salud y cómo funciona?
+  - salud | qué es copago y coaseguro | ¿Qué diferencia hay entre copago, coaseguro y deducible?
+  - salud | gasto máximo de bolsillo | ¿Qué es el gasto máximo de bolsillo y por qué importa?
+  - salud | hmo vs ppo vs epo | ¿Qué es mejor: un plan HMO, PPO o EPO?
+  - salud | crédito fiscal para la prima | ¿Qué es el crédito fiscal para la prima (subsidio) y cómo se calcula?
+  - salud | formulario 1095-A | ¿Qué es el formulario 1095-A y para qué lo necesito al hacer mis impuestos?
+  - salud | qué pasa si gano más de lo que reporté obamacare | ¿Qué pasa si gano más de lo que reporté al Mercado?
+  - salud | cómo reportar cambio de ingresos marketplace | ¿Cómo y cuándo debo reportar un cambio de ingresos al Mercado?
+  - salud | obamacare para inmigrantes | ¿Qué inmigrantes pueden tener Obamacare?
+  - salud | obamacare con permiso de trabajo | ¿Puedo tener Obamacare con permiso de trabajo o parole?
+  - salud | obamacare para residentes permanentes | ¿Los residentes permanentes pueden tener Obamacare desde el primer día?
+  - salud | seguro médico para indocumentados florida | ¿Qué opciones de atención médica tiene una persona indocumentada en Florida?
+  - salud | seguro médico para padres visitantes | ¿Qué seguro médico puedo comprar para mis padres que vienen de visita?
+  - salud | medicaid florida requisitos | ¿Quién califica para Medicaid en Florida?
+  - salud | brecha de cobertura florida | ¿Qué es la brecha de cobertura de Medicaid en Florida?
+  - salud | florida kidcare | ¿Qué es Florida KidCare y cómo aseguro a mis hijos?
+  - salud | seguro médico para trabajadores independientes | ¿Qué seguro médico me conviene si trabajo por mi cuenta (1099)?
+  - salud | seguro médico al perder el trabajo | Perdí mi trabajo: ¿cómo consigo seguro médico? ¿COBRA o Mercado?
+  - salud | seguro médico al cumplir 26 años | Voy a cumplir 26 años: ¿qué pasa con el seguro de mis padres?
+  - salud | seguro médico embarazo florida | Estoy embarazada y no tengo seguro: ¿qué opciones tengo en Florida?
+  - salud | agregar bebé al seguro médico | ¿Cómo agrego a mi bebé recién nacido a mi seguro médico?
+  - salud | seguro médico al casarse | Me casé: ¿puedo cambiar mi seguro médico?
+  - salud | seguro médico al mudarse a florida | Me mudé a Florida: ¿cómo consigo seguro médico?
+  - salud | período de gracia seguro médico | ¿Qué pasa si no pago mi seguro médico a tiempo? El período de gracia
+  - salud | renovación automática obamacare | ¿Mi plan de Obamacare se renueva solo? Lo que debes revisar
+  - salud | cómo cambiar de plan obamacare | ¿Cómo cambio de plan de salud y cuándo puedo hacerlo?
+  - salud | cómo saber si mi médico acepta mi seguro | ¿Cómo sé si mi médico y mi hospital aceptan mi seguro?
+  - salud | medicinas cubiertas formulario | ¿Cómo sé si mi seguro cubre mis medicinas?
+  - salud | servicios preventivos gratis | ¿Qué servicios preventivos son gratis con mi seguro de salud?
+  - salud | emergencia vs urgent care | ¿Sala de emergencias o urgent care? Cómo ahorrar sin arriesgarte
+  - salud | facturas médicas sorpresa | ¿Qué es la ley contra facturas médicas sorpresa?
+  - salud | condiciones preexistentes seguro médico | ¿Me pueden negar el seguro por una condición preexistente?
+  - salud | seguro dental adultos florida | ¿El seguro de salud incluye dental? Opciones para adultos
+  - salud | seguro de visión | ¿Vale la pena un seguro de visión?
+  - salud | seguro médico a corto plazo | ¿Qué es un seguro médico a corto plazo y qué no cubre?
+  - salud | planes de indemnización vs seguro médico | ¿Un plan de indemnización es lo mismo que un seguro médico?
+  - salud | hsa cuenta de ahorros de salud | ¿Qué es una cuenta HSA y quién puede abrirla?
+  - salud | reducción de costos compartidos | ¿Qué son los planes Plata con reducción de costos compartidos (CSR)?
+  - salud | seguro médico familia | ¿Cómo elegir un seguro de salud para toda la familia?
+  - salud | telemedicina seguro médico | ¿Mi seguro cubre consultas por telemedicina?
+  - salud | salud mental seguro médico | ¿El seguro de salud cubre terapia y salud mental?
+  - salud | medicare vs obamacare | ¿Qué pasa con mi Obamacare cuando cumplo 65 años?
+  - salud | medicare partes a b c d | ¿Qué cubren las partes A, B, C y D de Medicare?
+  - salud | medicare advantage vs medigap | ¿Medicare Advantage o suplemento Medigap?
+  - salud | cuándo inscribirse en medicare | ¿Cuándo debo inscribirme en Medicare para no pagar multa?
+  - salud | agente de seguros de salud gratis | ¿Cuánto cobra un agente de seguros de salud? Por qué no te cuesta
+  - salud | fraude obamacare cambio de plan | ¿Me cambiaron de plan sin permiso? Cómo protegerte del fraude
+  - salud | documentos para aplicar obamacare | ¿Qué documentos necesito para aplicar a un seguro de salud?
+  - salud | cancelar seguro médico | ¿Cómo cancelo mi plan del Mercado sin quedar descubierto?
+  - salud | seguro médico estudiantes internacionales | ¿Qué seguro médico necesita un estudiante internacional?
+  # ── VIDA ──
+  - vida | seguro de vida a término vs permanente | ¿Seguro de vida a término o permanente? Cuál conviene
+  - vida | cuánto seguro de vida necesito | ¿Cuánto seguro de vida necesito realmente?
+  - vida | seguro de vida sin examen médico | ¿Existe seguro de vida sin examen médico?
+  - vida | seguro de vida sin seguro social | ¿Puedo comprar seguro de vida sin número de Seguro Social?
+  - vida | seguro de gastos finales | ¿Qué es un seguro de gastos finales y cuánto cuesta un funeral?
+  - vida | seguro de vida para padres mayores | ¿Puedo comprar un seguro de vida para mis padres?
+  - vida | beneficiario seguro de vida | ¿A quién pongo de beneficiario en mi seguro de vida?
+  - vida | seguro de vida beneficios en vida | ¿Qué son los beneficios en vida de un seguro de vida?
+  # ── CASA ──
+  - casa | por qué subió mi seguro de casa florida | ¿Por qué está tan caro el seguro de casa en Florida?
+  - casa | citizens insurance florida | ¿Qué es Citizens y cuándo conviene?
+  - casa | deducible de huracán | ¿Qué es el deducible de huracán y cuánto tendría que pagar?
+  - casa | inspección 4 puntos | ¿Qué es la inspección de 4 puntos y la de mitigación de viento?
+  - casa | qué cubre el seguro de casa | ¿Qué cubre y qué no cubre un seguro de casa?
+  - casa | seguro de inquilino | ¿Qué es el seguro de inquilino y por qué cuesta tan poco?
+  - casa | seguro de condominio ho6 | ¿Qué seguro necesito si vivo en un condominio (HO-6)?
+  - casa | techo viejo seguro florida | ¿Me pueden negar el seguro por la edad del techo?
+  # ── AUTO ──
+  - auto | seguro de auto mínimo florida | ¿Cuál es el seguro de auto mínimo que exige Florida?
+  - auto | qué es pip florida | ¿Qué es el PIP y qué cubre?
+  - auto | seguro de auto con licencia extranjera | ¿Puedo asegurar mi carro con licencia extranjera o sin licencia de Florida?
+  - auto | conductor sin seguro cobertura | ¿Qué pasa si me choca alguien sin seguro?
+  - auto | full cover vs liability | ¿Full cover o solo liability? Cuándo vale la pena
+  - auto | bajar el precio del seguro de auto | ¿Cómo bajar el precio del seguro de auto en Florida?
+  - auto | sr22 fr44 florida | ¿Qué son el SR-22 y el FR-44?
+  - auto | seguro para uber y lyft | ¿Mi seguro me cubre si manejo para Uber, Lyft o DoorDash?
+  # ── INUNDACIONES ──
+  - inundaciones | el seguro de casa cubre inundaciones | ¿El seguro de casa cubre inundaciones?
+  - inundaciones | cuánto cuesta seguro de inundación florida | ¿Cuánto cuesta el seguro de inundación en Florida?
+  - inundaciones | período de espera seguro de inundación | ¿Por qué el seguro de inundación tarda 30 días en empezar?
+  - inundaciones | zona de inundación fema | ¿Cómo sé si mi casa está en zona de inundación?
+  - inundaciones | nfip vs seguro privado | ¿Seguro de inundación del gobierno (NFIP) o privado?
+  - inundaciones | seguro de inundación inquilinos | ¿Los inquilinos necesitan seguro de inundación?
