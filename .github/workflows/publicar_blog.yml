@@ -52,6 +52,7 @@ jobs:
           mkdir -p _site/blog
           cp index.html privacy-policy.html robots.txt sitemap.xml _site/
           cp -r css js assets _site/
+          if [ -d gracias ]; then cp -r gracias _site/; fi     # pagina de gracias del formulario
           cp blog/index.html blog/feed.xml _site/blog/
           for d in blog/*/; do
             n=$(basename "$d")
