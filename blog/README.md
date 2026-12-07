@@ -24,7 +24,7 @@ Primer párrafo: la respuesta directa a la pregunta, en 40-60 palabras.
 
 ## Subtítulo en forma de pregunta
 
-Texto. Listas con "- ". **Negrita** con dos asteriscos. Enlace interno: [fechas de inscripción](/blog/fecha-limite-obamacare-2027/).
+Texto. Listas con "- " o numeradas con "1. ". **Negrita** con dos asteriscos. Enlace interno: [fechas de inscripción](/blog/fecha-limite-obamacare-2027/).
 Enlace al formulario: [cotiza gratis](/#cotizacion). Enlace externo: [HealthCare.gov](https://www.cuidadodesalud.gov/es/).
 ```
 
