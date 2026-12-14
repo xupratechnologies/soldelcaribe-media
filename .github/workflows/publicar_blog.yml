@@ -1,6 +1,6 @@
 name: Publicar blog y sitio
 
-# Publica insurancesoldelcaribe.com en Netlify: trae el sitio (repo privado soldc-website), le suma los
+# Publica insurancesoldelcaribe.com en Cloudflare Pages (proyecto 'soldc'; Netlify se quedo sin creditos en dic-2026): trae el sitio (repo privado soldc-website), le suma los
 # articulos de blog/articulos/ de este repo, arma el blog y despliega SOLO archivos publicos + funciones.
 # Corre cuando llega un articulo, en los empujes de turno de Instagram (11:40 am y 6:40 pm Miami, que son
 # puntuales) y por cron de respaldo. El articulo 'hora: tarde' aparece desde las 3 pm de Miami.
@@ -61,20 +61,21 @@ jobs:
           done
           test -s _site/index.html && test -s _site/blog/index.html
           grep -q 'name="cotizacion"' _site/index.html     # el formulario tiene que seguir ahi
+          cp cloudflare/publico/_routes.json cloudflare/publico/_headers cloudflare/publico/_redirects _site/
           find _site -type f | wc -l
-      - name: Desplegar en Netlify
+      - name: Desplegar en Cloudflare Pages
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_HIDE_BANNER: "true"
         run: |
-          cd sitio
-          npm ci --silent
-          npx --yes netlify-cli@27.23.1 deploy --prod --dir=_site --functions=netlify/functions \
-            --message "Blog automatico (${{ github.event_name }})"
+          cd sitio     # aqui esta functions/ (formulario y webhook de WATI)
+          npx --yes wrangler@4 pages deploy _site --project-name soldc --branch main \
+            --commit-message "Blog automatico (${{ github.event_name }})" --commit-dirty=true
       - name: Comprobar que quedo arriba
         run: |
           sleep 10
           for u in / /blog/ /sitemap.xml /assets/hero.mp4; do
-            c=$(curl -s -o /dev/null -w "%{http_code}" -L "https://insurancesoldelcaribe.com$u")
+            c=$(curl -s -o /dev/null -w "%{http_code}" -L "${SITIO_URL:-https://soldc.pages.dev}$u")
             echo "$c $u"; [ "$c" = "200" ]
           done
