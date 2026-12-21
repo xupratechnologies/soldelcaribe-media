@@ -74,3 +74,6 @@
 - n: 25
   tema: "Fiebre en un bebé: cuándo llamar al médico."
   gancho: "error comun: El error con la fiebre en un recién nacido: esperar a ver si se le pasa."
+- n: 26
+  tema: "Urgencias o emergencias: a dónde ir según los síntomas."
+  gancho: "pregunta directa (de conocimiento): ¿Sabes cuándo ir a una clínica de urgencias, y cuándo a la sala de emergencias?"
